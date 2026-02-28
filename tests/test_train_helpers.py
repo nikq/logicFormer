@@ -1,6 +1,7 @@
 import torch
+import pytest
 
-from logicformer.train import _auto_eval_interval, _loss_and_counts
+from logicformer.train import _auto_eval_interval, _loss_and_counts, _resolve_device
 
 
 def test_auto_eval_interval_picks_nice_value() -> None:
@@ -22,3 +23,19 @@ def test_loss_and_counts_returns_accuracy_parts() -> None:
     assert loss.item() > 0
     assert correct == 4
     assert total == 4
+
+
+def test_resolve_device_auto_prefers_cuda(monkeypatch) -> None:
+    monkeypatch.setattr(torch.cuda, "is_available", lambda: True)
+    assert _resolve_device("auto") == "cuda"
+
+
+def test_resolve_device_auto_falls_back_to_cpu(monkeypatch) -> None:
+    monkeypatch.setattr(torch.cuda, "is_available", lambda: False)
+    assert _resolve_device("auto") == "cpu"
+
+
+def test_resolve_device_explicit_cuda_requires_cuda(monkeypatch) -> None:
+    monkeypatch.setattr(torch.cuda, "is_available", lambda: False)
+    with pytest.raises(ValueError, match="CUDA is unavailable"):
+        _resolve_device("cuda")

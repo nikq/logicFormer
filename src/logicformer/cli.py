@@ -9,7 +9,13 @@ from logicformer.train import train
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Train causal transformer on logic formulas.")
     parser.add_argument("--seed", type=int, default=0)
-    parser.add_argument("--device", type=str, default="cpu")
+    parser.add_argument(
+        "--device",
+        type=str,
+        default="auto",
+        choices=("auto", "cpu", "cuda"),
+        help="Training device. auto picks cuda when available, else cpu.",
+    )
     parser.add_argument("--batch-size", type=int, default=32)
     parser.add_argument("--sequence-length", type=int, default=128)
     parser.add_argument("--max-steps", type=int, default=1000)
