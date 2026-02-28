@@ -1,0 +1,25 @@
+[project]
+name = "logicformer"
+version = "0.1.0"
+description = "Experimental causal transformer trained on on-the-fly logic formula data."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=2.0",
+    "torch>=2.2",
+]
+
+[project.scripts]
+logicformer-train = "logicformer.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/logicformer"]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+]
