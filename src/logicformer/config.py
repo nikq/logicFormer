@@ -9,7 +9,7 @@ VARIABLE_SET = string.ascii_uppercase
 @dataclass(slots=True)
 class TrainConfig:
     seed: int = 0
-    device: str = "cpu"
+    device: str = "auto"
     batch_size: int = 32
     sequence_length: int = 128
     max_steps: int = 1000
@@ -31,6 +31,8 @@ class TrainConfig:
     def validate(self) -> None:
         if self.seed < 0:
             raise ValueError("seed must be >= 0")
+        if self.device not in {"auto", "cpu", "cuda"}:
+            raise ValueError("device must be one of: auto, cpu, cuda")
         if self.batch_size <= 0:
             raise ValueError("batch_size must be > 0")
         if self.sequence_length <= 1:

@@ -13,3 +13,5 @@ uv sync --group dev
 ```powershell
 uv run logicformer-train --max-steps 200 --eval-interval 50
 ```
+
+By default, `--device auto` is used and selects `cuda` when available.

@@ -33,6 +33,14 @@ def _loss_and_counts(
     return loss, correct, total
 
 
+def _resolve_device(requested_device: str) -> str:
+    if requested_device == "auto":
+        return "cuda" if torch.cuda.is_available() else "cpu"
+    if requested_device == "cuda" and not torch.cuda.is_available():
+        raise ValueError("device=cuda requested, but CUDA is unavailable")
+    return requested_device
+
+
 def _evaluate(
     model: CausalTransformer,
     dataloader: Iterable[dict[str, torch.Tensor]],
@@ -76,11 +84,13 @@ def _auto_eval_interval(max_steps: int, target_evals: int = 8) -> int:
 def train(config: TrainConfig) -> None:
     config.validate()
     torch.manual_seed(config.seed)
+    device = _resolve_device(config.device)
     eval_interval = (
         config.eval_interval
         if config.eval_interval > 0
         else _auto_eval_interval(config.max_steps)
     )
+    print(f"device={device}")
     print(f"eval_interval={eval_interval}")
     active_variables = config.variables[: config.active_variables]
 
@@ -113,7 +123,7 @@ def train(config: TrainConfig) -> None:
         num_layers=config.num_layers,
         dim_feedforward=config.dim_feedforward,
         dropout=config.dropout,
-    ).to(config.device)
+    ).to(device)
     optimizer = torch.optim.AdamW(
         model.parameters(),
         lr=config.learning_rate,
@@ -121,8 +131,8 @@ def train(config: TrainConfig) -> None:
     )
 
     for step, batch in enumerate(train_loader, start=1):
-        input_ids = batch["input_ids"].to(config.device)
-        labels = batch["labels"].to(config.device)
+        input_ids = batch["input_ids"].to(device)
+        labels = batch["labels"].to(device)
 
         optimizer.zero_grad(set_to_none=True)
         logits = model(input_ids)
@@ -137,7 +147,7 @@ def train(config: TrainConfig) -> None:
             test_loss, test_accuracy = _evaluate(
                 model=model,
                 dataloader=test_loader,
-                device=config.device,
+                device=device,
                 batches=config.eval_batches,
             )
             print(f"step={step} test_loss={test_loss:.4f} test_acc={test_accuracy:.4f}")
