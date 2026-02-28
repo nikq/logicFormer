@@ -18,6 +18,7 @@ class TrainConfig:
     log_interval: int = 20
     eval_interval: int = 0
     eval_batches: int = 20
+    test_set_size: int = 512
     variables: str = VARIABLE_SET
     active_variables: int = 6
     max_formula_depth: int = 4
@@ -49,6 +50,8 @@ class TrainConfig:
             raise ValueError("eval_interval must be >= 0")
         if self.eval_batches <= 0:
             raise ValueError("eval_batches must be > 0")
+        if self.test_set_size <= 0:
+            raise ValueError("test_set_size must be > 0")
         if self.variables != VARIABLE_SET:
             raise ValueError("variables must be exactly A-Z")
         if self.active_variables <= 0 or self.active_variables > len(self.variables):
