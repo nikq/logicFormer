@@ -8,7 +8,11 @@ import torch.nn.functional as F
 from torch.utils.data import DataLoader
 
 from logicformer.config import TrainConfig
-from logicformer.dataset import LogicFormulaDataset
+from logicformer.dataset import (
+    FixedTextStreamDataset,
+    LogicFormulaDataset,
+    build_fixed_test_samples,
+)
 from logicformer.model import CausalTransformer
 from logicformer.tokenizer import CharTokenizer
 
@@ -95,6 +99,16 @@ def train(config: TrainConfig) -> None:
     active_variables = config.variables[: config.active_variables]
 
     tokenizer = build_tokenizer(config.variables)
+    test_samples = build_fixed_test_samples(
+        variables=active_variables,
+        max_formula_depth=config.max_formula_depth,
+        stop_probability=config.stop_probability,
+        seed=config.seed + 10_000,
+        test_set_size=config.test_set_size,
+    )
+    test_sample_set = frozenset(test_samples)
+    print(f"test_set_size={len(test_samples)}")
+
     train_dataset = LogicFormulaDataset(
         tokenizer=tokenizer,
         variables=active_variables,
@@ -102,14 +116,12 @@ def train(config: TrainConfig) -> None:
         max_formula_depth=config.max_formula_depth,
         stop_probability=config.stop_probability,
         seed=config.seed,
+        excluded_texts=test_sample_set,
     )
-    test_dataset = LogicFormulaDataset(
+    test_dataset = FixedTextStreamDataset(
         tokenizer=tokenizer,
-        variables=active_variables,
         sequence_length=config.sequence_length,
-        max_formula_depth=config.max_formula_depth,
-        stop_probability=config.stop_probability,
-        seed=config.seed + 10_000,
+        samples=test_samples,
     )
 
     train_loader = DataLoader(train_dataset, batch_size=config.batch_size, num_workers=0)

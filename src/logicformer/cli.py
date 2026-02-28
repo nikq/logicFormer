@@ -29,6 +29,7 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Evaluation interval in steps. Use 0 to auto-select a nice interval.",
     )
     parser.add_argument("--eval-batches", type=int, default=20)
+    parser.add_argument("--test-set-size", type=int, default=512)
     parser.add_argument("--active-variables", type=int, default=6)
     parser.add_argument("--max-formula-depth", type=int, default=4)
     parser.add_argument("--stop-probability", type=float, default=0.35)
@@ -55,6 +56,7 @@ def main() -> None:
         log_interval=args.log_interval,
         eval_interval=args.eval_interval,
         eval_batches=args.eval_batches,
+        test_set_size=args.test_set_size,
         active_variables=args.active_variables,
         max_formula_depth=args.max_formula_depth,
         stop_probability=args.stop_probability,
